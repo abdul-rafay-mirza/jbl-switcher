@@ -16,6 +16,11 @@ class Backend : public QObject {
     Q_PROPERTY(QString mode MEMBER m_mode NOTIFY changed)
     Q_PROPERTY(bool busy MEMBER m_busy NOTIFY changed)
 public:
+    // Disconnect on quit only if this window started the connection.
+    void shutdown() {
+        if (m_startedHere) QProcess::startDetached("jbl", {"disconnect"});
+    }
+
     Q_INVOKABLE void press(const QString &command) {
         if (m_busy) return;
         m_busy = true;
@@ -52,11 +57,12 @@ private:
     void start(const QString &command) {
         m_mode.clear();
         show("Searching…");
+        m_startedHere = true;  // nothing answered, so the connection is ours
         auto *process = new QProcess(this);
         connect(process, &QProcess::finished, this, [this, process, command](int code) {
             process->deleteLater();
             if (code == 0) send(command, false);
-            else finish("Not found. Open the case and retry.");
+            else { m_startedHere = false; finish("Not found. Open the case and retry."); }
         });
         connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
             if (error != QProcess::FailedToStart) return;
@@ -78,7 +84,7 @@ private:
     }
 
     QString m_status = "Ready", m_mode;
-    bool m_busy = false;
+    bool m_busy = false, m_startedHere = false;
 };
 
 static QString icon(const char *body) {
@@ -97,6 +103,7 @@ int main(int argc, char *argv[]) {
     app.styleHints()->setColorScheme(Qt::ColorScheme::Dark);  // dark title bar where supported
 #endif
     Backend backend;
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, &backend, [&backend] { backend.shutdown(); });
     QQmlApplicationEngine engine;
     auto *context = engine.rootContext();
     context->setContextProperty("backend", &backend);
