@@ -1,0 +1,12 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle Name="JBL Switcher" Manufacturer="Rafay" Version="1.4.0"
+          UpgradeCode="7f86a380-a3f5-42bd-834a-6a71cc0961a4" IconSourceFile="app.ico">
+    <BootstrapperApplication>
+      <!-- Shows the MSI's own wizard instead of a separate bundle UI -->
+      <bal:WixInternalUIBootstrapperApplication />
+    </BootstrapperApplication>
+    <Chain>
+      <MsiPackage SourceFile="out\jbl-switcher-installer-x86_64.msi" bal:PrimaryPackageType="default" />
+    </Chain>
+  </Bundle>
+</Wix>

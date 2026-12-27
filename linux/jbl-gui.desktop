@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=JBL Switcher
+Comment=Switch JBL Tune 255NC sound modes
+Exec=jbl-gui
+Icon=jbl-gui
+Categories=AudioVideo;Audio;

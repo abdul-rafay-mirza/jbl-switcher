@@ -1,0 +1,22 @@
+pkgname=jbl-gui
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Qt desktop app for switching JBL Tune 255NC sound modes"
+arch=('x86_64')
+license=('unknown')
+depends=('jbl-cli' 'qt6-base' 'qt6-declarative' 'qt6-svg')
+optdepends=('qt6-wayland: native Wayland support')
+makedepends=('cmake')
+source=('CMakeLists.txt' 'main.cpp' 'Main.qml' 'icon.png' 'earbuds.png' 'jbl-gui.desktop')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+build() {
+    cmake -S "$srcdir" -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+    install -Dm644 "$srcdir/jbl-gui.desktop" "$pkgdir/usr/share/applications/jbl-gui.desktop"
+    install -Dm644 "$srcdir/icon.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/jbl-gui.png"
+}
