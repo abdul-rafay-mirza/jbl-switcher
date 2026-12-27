@@ -9,6 +9,12 @@ Unofficial project, not affiliated with JBL or Harman.
 | `windows/` | Win32 app, `jbl` command and installers (C++) |
 | `linux/` | Qt 6 app, `jbl-gui` (C++). The command comes from [jbl-cli](https://github.com/abdul-rafay-mirza/jbl-cli) |
 
+# Screenshot
+
+<p align="center">
+    <img src="screenshots/application.png" alt="JBL Switcher Screenshot" width="30%">
+</p>
+
 ## Using it
 
 Open the earbud case, then start **JBL Switcher** and click **ANC**, **Ambient** or **TalkThru**.
