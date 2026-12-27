@@ -57,7 +57,7 @@ Uninstall with `sudo pacman -Rns jbl-gui`. This also removes `jbl-cli` if it was
 
 ### Install
 
-Run `jbl-switcher-installer-x86_64.exe` (or the `.msi`). You can find them in the Release Page. The wizard lets you choose the folder (default `C:\Program Files\JBL Switcher`), add a desktop shortcut and launch the app. Administrator permission is required. The installer is not code-signed, so Windows may warn about an unknown publisher.
+Run `jbl-switcher-installer-x86_64.exe` (or the `.msi`). You can find them in the [Release Page](https://github.com/abdul-rafay-mirza/jbl-switcher/releases/). The wizard lets you choose the folder (default `C:\Program Files\JBL Switcher`), add a desktop shortcut and launch the app. Administrator permission is required. The installer is not code-signed, so Windows may warn about an unknown publisher.
 
 To uninstall, go to **Settings → Apps → Installed apps → JBL Switcher**.
 
