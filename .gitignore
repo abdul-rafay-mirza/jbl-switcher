@@ -1,1 +1,4 @@
 windows/out
+linux/*.pkg.tar.zst
+linux/pkg
+linux/src
