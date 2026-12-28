@@ -9,19 +9,19 @@ Unofficial project, not affiliated with JBL or Harman.
 | `windows/` | Win32 app, `jbl` command and installers (C++) |
 | `linux/` | Qt 6 app, `jbl-gui` (C++). The command comes from [jbl-cli](https://github.com/abdul-rafay-mirza/jbl-cli) |
 
-# Screenshot
+## Screenshot
 
 <p align="center">
-    <img src="screenshots/application.png" alt="JBL Switcher Screenshot" width="30%">
+  <img src="screenshots/app.png" alt="JBL Switcher app window" width="460">
 </p>
 
 ## Using it
 
-Open the earbud case, then start **JBL Switcher** and click **ANC**, **Ambient** or **TalkThru**.
+Open the earbud case, then start **JBL Switcher** and click **ANC**, **Ambient**, **TalkThru** or **Off**.
 
 | Key | Action |
 | --- | --- |
-| `1` `2` `3` | ANC, Ambient, TalkThru |
+| `1` `2` `3` `4` | ANC, Ambient, TalkThru, Off |
 | `R` | Refresh status |
 | `F11` | Toggle full screen |
 | `Esc` | Leave full screen |
@@ -34,11 +34,12 @@ jbl status       # connection and current mode
 jbl nc           # noise cancelling
 jbl aa           # Ambient Aware
 jbl tt           # TalkThru
+jbl off          # Ambient Sound Control off
 jbl disconnect   # disconnect and stop the background process
 jbl --help       # help
 ```
 
-The background process keeps running after you close the app. Stop it with `jbl disconnect`.
+Closing the app disconnects only a connection the app started. A connection you opened with `jbl connect` stays until you run `jbl disconnect`.
 
 ## Linux (Arch)
 
@@ -63,7 +64,7 @@ Uninstall with `sudo pacman -Rns jbl-gui`. This also removes `jbl-cli` if it was
 
 ### Install
 
-Run `jbl-switcher-installer-x86_64.exe` (or the `.msi`). You can find them in the [Release Page](https://github.com/abdul-rafay-mirza/jbl-switcher/releases/). The wizard lets you choose the folder (default `C:\Program Files\JBL Switcher`), add a desktop shortcut and launch the app. Administrator permission is required. The installer is not code-signed, so Windows may warn about an unknown publisher.
+Run `jbl-switcher-installer-x86_64.exe` (or the `.msi`). The wizard lets you choose the folder (default `C:\Program Files\JBL Switcher`), add a desktop shortcut and launch the app. Administrator permission is required. The installer is not code-signed, so Windows may warn about an unknown publisher.
 
 To uninstall, go to **Settings → Apps → Installed apps → JBL Switcher**.
 

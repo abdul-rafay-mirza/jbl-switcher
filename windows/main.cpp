@@ -35,11 +35,12 @@ namespace gp = Gdiplus;
 const winrt::guid WRITE_ID{L"65786365-6c70-6f69-6e74-2e636f6d0002"};
 const winrt::guid NOTIFY_ID{L"65786365-6c70-6f69-6e74-2e636f6d0001"};
 const std::vector<uint8_t> STATUS_CMD{0xaa, 0x91, 0x01, 0x11};
-const std::vector<uint8_t> MODE_CMD[3] = {
+const std::vector<uint8_t> MODE_CMD[4] = {
     {0xaa, 0x91, 0x07, 0x10, 0x01, 0x01, 0x02, 0x00, 0x03, 0x00},
     {0xaa, 0x91, 0x07, 0x10, 0x01, 0x00, 0x02, 0x01, 0x03, 0x00},
-    {0xaa, 0x91, 0x07, 0x10, 0x01, 0x00, 0x02, 0x00, 0x03, 0x01}};
-const wchar_t* NAMES[3] = {L"ANC", L"Ambient", L"TalkThru"};
+    {0xaa, 0x91, 0x07, 0x10, 0x01, 0x00, 0x02, 0x00, 0x03, 0x01},
+    {0xaa, 0x91, 0x07, 0x10, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00}};  // all off
+const wchar_t* NAMES[4] = {L"ANC", L"Ambient", L"TalkThru", L"Off"};
 
 constexpr UINT WM_STATUS = WM_APP + 1, WM_MODE = WM_APP + 2, WM_DONE = WM_APP + 3;
 HWND g_hwnd;
@@ -61,9 +62,9 @@ void onNotify(GattCharacteristic const&, GattValueChangedEventArgs const& args) 
     winrt::com_array<uint8_t> d;
     CryptographicBuffer::CopyToByteArray(args.CharacteristicValue(), d);
     if (d.size() >= 10 && d[0] == 0xaa && d[1] == 0x91 && d[3] == 0x12) {
-        int mode = d[5] ? 0 : d[7] ? 1 : d[9] ? 2 : -1;
+        int mode = d[5] ? 0 : d[7] ? 1 : d[9] ? 2 : 3;
         PostMessageW(g_hwnd, WM_MODE, static_cast<WPARAM>(mode), 0);
-        setStatus(mode < 0 ? L"Off" : NAMES[mode]);
+        setStatus(NAMES[mode]);
     }
 }
 
@@ -120,7 +121,7 @@ void write(const std::vector<uint8_t>& bytes) {
 
 void sendCommand(int command) {  // -1 = just read the status
     // If the jbl background process is running, it owns the connection: go through it.
-    const wchar_t* words[] = {L"status", L"nc", L"aa", L"tt"};
+    const wchar_t* words[] = {L"status", L"nc", L"aa", L"tt", L"off"};
     const wchar_t* word = words[command + 1];
     wchar_t reply[256]{};
     DWORD n = 0;
@@ -132,7 +133,7 @@ void sendCommand(int command) {  // -1 = just read the status
         if (at != std::wstring::npos) {
             r = r.substr(at + 6);
             int mode = -1;
-            for (int i = 0; i < 3; ++i)
+            for (int i = 0; i < 4; ++i)
                 if (r == NAMES[i]) mode = i;
             PostMessageW(g_hwnd, WM_MODE, static_cast<WPARAM>(mode), 0);
         }
@@ -165,7 +166,7 @@ int g_mode = -1, g_hover = -1;
 bool g_busy = false;
 float g_scale = 1;
 gp::Image *g_photo, *g_avatar;
-gp::RectF g_hit[5];  // 0-2 mode tiles, 3 refresh, 4 fullscreen
+gp::RectF g_hit[6];  // 0-3 mode tiles, 4 refresh, 5 fullscreen
 
 void press(int command) {
     if (g_busy) return;
@@ -187,7 +188,7 @@ void roundRect(gp::GraphicsPath& p, gp::RectF r, float rad) {
     p.CloseFigure();
 }
 
-// Icons use the same 24x24 coordinates as the SVGs. id: 0-2 modes, 3 refresh, 4 fullscreen
+// Icons use the same 24x24 coordinates as the SVGs. id: 0-3 modes, 4 refresh, 5 fullscreen
 void icon(gp::Graphics& g, int id, float x, float y, float size, BYTE a) {
     auto saved = g.Save();
     g.TranslateTransform(x, y);
@@ -212,6 +213,9 @@ void icon(gp::Graphics& g, int id, float x, float y, float size, BYTE a) {
         lines({{4, 5}, {20, 5}, {20, 16}, {10, 16}, {5, 20}, {5, 16}, {4, 16}, {4, 5}});
         for (float cx : {8.0f, 12.0f, 16.0f}) lines({{cx, 10.5f}, {cx + .01f, 10.5f}});
     } else if (id == 3) {
+        lines({{12, 3}, {12, 12}});
+        g.DrawArc(&p, 4.0f, 4.0f, 16.0f, 16.0f, -51, 282);
+    } else if (id == 4) {
         g.DrawArc(&p, 4.0f, 3.0f, 16.0f, 16.0f, 0, -323);
         lines({{20, 4}, {20, 11}, {13, 11}});
     } else {
@@ -247,19 +251,19 @@ void draw(gp::Graphics& g, float w, float h) {
         g.FillEllipse(&tb, 16, 18, 34, 34);
     }
     text(g, L"Tune 255NC", {56, 16, 200, 38}, 18, 0xe8eaf0, false, true);
-    for (int i = 3; i < 5; ++i) {
-        g_hit[i] = {w - 16 - 38 - (4 - i) * 44.0f, 16, 38, 38};
+    for (int i = 4; i < 6; ++i) {
+        g_hit[i] = {w - 16 - 38 - (5 - i) * 44.0f, 16, 38, 38};
         gp::SolidBrush bg(rgb(0x20232b));
         g.FillEllipse(&bg, g_hit[i]);
         if (g_hover == i) {
             gp::Pen border(rgb(0x5a6172), 2);
             g.DrawEllipse(&border, g_hit[i]);
         }
-        icon(g, i, g_hit[i].X + 10, g_hit[i].Y + 10, 18, i == 3 && g_busy ? 100 : 255);
+        icon(g, i, g_hit[i].X + 10, g_hit[i].Y + 10, 18, i == 4 && g_busy ? 100 : 255);
     }
 
     // Photo, fitted into the space between header and tiles
-    float top = 66, bottom = h - 16 - 24 - 12 - 108 - 12;
+    float top = 66, bottom = h - 16 - 24 - 12 - 122 - 12;
     if (g_photo->GetLastStatus() == gp::Ok) {
         float iw = (float)g_photo->GetWidth(), ih = (float)g_photo->GetHeight();
         float s = min(min(w - 32, 420.0f) / iw, min(bottom - top, 300.0f) / ih);
@@ -268,8 +272,8 @@ void draw(gp::Graphics& g, float w, float h) {
 
     // Mode tiles
     BYTE a = g_busy ? 150 : 255;
-    for (int i = 0; i < 3; ++i) {
-        gp::RectF r((w - 404) / 2 + i * 138.0f, bottom + 12, 128, 108);
+    for (int i = 0; i < 4; ++i) {
+        gp::RectF r((w - 402) / 2 + (i % 2) * 206.0f, bottom + 12 + (i / 2) * 66.0f, 196, 56);
         g_hit[i] = r;
         bool active = g_mode == i;
         gp::GraphicsPath path;
@@ -280,8 +284,13 @@ void draw(gp::Graphics& g, float w, float h) {
             gp::Pen border(rgb(active ? 0xff7a29 : 0x5a6172, a), 2);
             g.DrawPath(&border, &path);
         }
-        icon(g, i, r.X + 44, r.Y + 22, 40, a);
-        text(g, NAMES[i], {r.X, r.Y + 68, r.Width, 22}, 13, active ? 0xff9a5c : 0xe8eaf0, true, false, a);
+        // icon and label side by side, centred as a pair
+        gp::Font font(L"Segoe UI", 13, gp::FontStyleRegular, gp::UnitPixel);
+        gp::RectF size;
+        g.MeasureString(NAMES[i], -1, &font, gp::PointF(0, 0), &size);
+        float x = r.X + (r.Width - (28 + 10 + size.Width)) / 2;
+        icon(g, i, x, r.Y + 14, 28, a);
+        text(g, NAMES[i], {x + 38, r.Y, size.Width + 4, r.Height}, 13, active ? 0xff9a5c : 0xe8eaf0, false, false, a);
     }
     text(g, g_status, {16, h - 40, w - 32, 24}, 13, 0x9aa1b1);
 }
@@ -306,7 +315,7 @@ void toggleFullscreen(bool allowEnter) {
 
 int hitTest(LPARAM lp) {
     float x = GET_X_LPARAM(lp) / g_scale, y = GET_Y_LPARAM(lp) / g_scale;
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < 6; ++i)
         if (g_hit[i].Contains(x, y)) return i;
     return -1;
 }
@@ -357,14 +366,14 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_MOUSELEAVE: g_hover = -1; break;
     case WM_LBUTTONUP: {
         int i = hitTest(lp);
-        if (i == 4) toggleFullscreen(true);
-        else if (i >= 0) press(i == 3 ? -1 : i);
+        if (i == 5) toggleFullscreen(true);
+        else if (i >= 0) press(i == 4 ? -1 : i);
         break;
     }
     case WM_KEYDOWN:
         if (wp == VK_F11) toggleFullscreen(true);
         else if (wp == VK_ESCAPE) toggleFullscreen(false);
-        else if (wp >= '1' && wp <= '3') press(static_cast<int>(wp - '1'));
+        else if (wp >= '1' && wp <= '4') press(static_cast<int>(wp - '1'));
         else if (wp == 'R') press(-1);
         break;
     case WM_STATUS: {

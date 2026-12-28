@@ -102,6 +102,7 @@ std::wstring handle(const std::wstring& cmd) {
     if (cmd == L"nc") write({0xaa, 0x91, 0x07, 0x10, 0x01, 0x01, 0x02, 0x00, 0x03, 0x00});
     if (cmd == L"aa") write({0xaa, 0x91, 0x07, 0x10, 0x01, 0x00, 0x02, 0x01, 0x03, 0x00});
     if (cmd == L"tt") write({0xaa, 0x91, 0x07, 0x10, 0x01, 0x00, 0x02, 0x00, 0x03, 0x01});
+    if (cmd == L"off") write({0xaa, 0x91, 0x07, 0x10, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00});
     Sleep(300);
     write({0xaa, 0x91, 0x01, 0x11});
     Sleep(500);
@@ -165,7 +166,7 @@ void startDaemon() {
 int wmain(int argc, wchar_t** argv) {
     std::wstring cmd = argc == 2 ? argv[1] : L"";
     if (cmd == L"--daemon") return daemon();
-    bool starts = cmd == L"connect" || cmd == L"nc" || cmd == L"aa" || cmd == L"tt";
+    bool starts = cmd == L"connect" || cmd == L"nc" || cmd == L"aa" || cmd == L"tt" || cmd == L"off";
     if (!starts && cmd != L"status" && cmd != L"disconnect") {
         puts("Usage: jbl <command>\n\n"
              "  connect     search and connect\n"
@@ -173,6 +174,7 @@ int wmain(int argc, wchar_t** argv) {
              "  nc          noise cancelling\n"
              "  aa          Ambient Aware\n"
              "  tt          TalkThru\n"
+             "  off         Ambient Sound Control off\n"
              "  disconnect  disconnect and stop the background process\n"
              "  --help      show this help");
         return cmd == L"--help" ? 0 : 1;

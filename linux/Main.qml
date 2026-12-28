@@ -16,6 +16,7 @@ ApplicationWindow {
     }
     Shortcut { sequence: "F11"; onActivated: win.toggle() }
     Shortcut { sequence: "Escape"; onActivated: win.showNormal() }
+    Shortcut { sequence: "4"; onActivated: backend.press("off") }
     Shortcut { sequence: "R"; onActivated: backend.press("status") }
     Shortcut { sequence: "3"; onActivated: backend.press("talkthru") }
     Shortcut { sequence: "2"; onActivated: backend.press("ambient") }
@@ -89,16 +90,17 @@ ApplicationWindow {
             }
         }
 
-        RowLayout {
+        GridLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: 10
+            columns: 2
+            rowSpacing: 10; columnSpacing: 10
             Repeater {
-                model: ["anc", "ambient", "talkthru"]
+                model: ["anc", "ambient", "talkthru", "off"]
                 delegate: AbstractButton {
                     id: tile
                     required property string modelData
                     property bool active: backend.mode === modelData
-                    Layout.preferredWidth: 128; Layout.preferredHeight: 108
+                    Layout.preferredWidth: 196; Layout.preferredHeight: 56
                     enabled: !backend.busy
                     opacity: enabled ? 1 : 0.6
                     onClicked: backend.press(modelData)
@@ -110,16 +112,16 @@ ApplicationWindow {
                         Behavior on color { ColorAnimation { duration: 150 } }
                     }
                     contentItem: Item {
-                        Column {
+                        Row {
                             anchors.centerIn: parent
-                            spacing: 8
+                            spacing: 10
                             Image {
-                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.verticalCenter: parent.verticalCenter
                                 source: icons[tile.modelData]
-                                sourceSize: Qt.size(40, 40)
+                                sourceSize: Qt.size(28, 28)
                             }
                             Label {
-                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.verticalCenter: parent.verticalCenter
                                 text: names[tile.modelData]
                                 color: tile.active ? "#ff9a5c" : "#e8eaf0"
                             }

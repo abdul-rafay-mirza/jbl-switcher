@@ -79,6 +79,7 @@ private:
         if (name == "Noise cancelling") { m_mode = "anc"; name = "ANC"; }
         else if (name == "Ambient Aware") { m_mode = "ambient"; name = "Ambient"; }
         else if (name == "TalkThru") m_mode = "talkthru";
+        else if (name == "Off") m_mode = "off";
         else m_mode.clear();
         finish(name);
     }
@@ -108,11 +109,12 @@ int main(int argc, char *argv[]) {
     auto *context = engine.rootContext();
     context->setContextProperty("backend", &backend);
     context->setContextProperty("names", QVariantMap{
-        {"anc", "ANC"}, {"ambient", "Ambient"}, {"talkthru", "TalkThru"}});
+        {"anc", "ANC"}, {"ambient", "Ambient"}, {"talkthru", "TalkThru"}, {"off", "Off"}});
     context->setContextProperty("icons", QVariantMap{
         {"anc", icon(R"X(<path d="M2 12h3l2-6 3 12 2-6h10"/><path d="M15 8l6 8M21 8l-6 8"/>)X")},
         {"ambient", icon(R"X(<circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.4 6.4 0 000 9M16.5 7.5a6.4 6.4 0 010 9M4.5 4.5a10.6 10.6 0 000 15M19.5 4.5a10.6 10.6 0 010 15"/>)X")},
         {"talkthru", icon(R"X(<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/>)X")},
+        {"off", icon(R"X(<path d="M12 3v9"/><path d="M7 6a8 8 0 1010 0"/>)X")},
         {"full", icon(R"X(<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>)X")},
         {"refresh", icon(R"X(<path d="M20 11a8 8 0 10-2 6"/><path d="M20 4v7h-7"/>)X")}});
     context->setContextProperty("picture", "qrc:/ui/earbuds.png");
